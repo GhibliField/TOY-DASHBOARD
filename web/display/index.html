@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TOY · 单屏看板</title>
+  <link rel="stylesheet" href="/shared/base.css"><link rel="stylesheet" href="/ui/style.css?v=2">
+  <script defer src="/ui/weather.js?v=2"></script><script defer src="/ui/app.js?v=2"></script>
+</head>
+<body>
+<div id="gate">正在连接看板…</div>
+<div role="status" id="toast" hidden></div>
+<main hidden>
+<header>
+  <time></time>
+  <span id="date"></span>
+  <button class="weather" id="sky" aria-expanded="false"></button>
+  <div id="source" hidden></div>
+  <div class="buddy"><i></i><span id="work"></span></div>
+  <button id="volume" aria-label="系统音量" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>
+  </button>
+  <div id="levels" hidden><small>系统音量 · <output>—</output></small></div>
+</header>
+<div class="grid">
+  <section class="album" aria-label="相册">
+    <div id="ambient"></div>
+    <span id="empty">请在管理页添加照片</span>
+    <div class="photo"><img id="image" alt="轮播作品" hidden><canvas hidden aria-hidden="true"></canvas></div>
+    <div class="rail">
+      <div id="dots"></div>
+      <button id="effects" aria-label="天气特效" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4Z M19 2v6m-3-3h6"/></svg>
+        特效<span></span>
+      </button>
+    </div>
+  </section>
+  <section class="music" aria-label="音乐和歌词">
+    <div class="track">
+      <div class="cover">♫<img id="cover" alt="专辑封面" hidden></div>
+      <div class="meta"><h1 id="title"></h1><div class="by" id="artist"></div></div>
+      <div class="bars" aria-label="播放中"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="progress"><span id="elapsed"></span><progress max="1" value="0"></progress><span id="position"></span></div>
+    <div id="lyrics" class="lyrics"><div id="lines"></div></div>
+  </section>
+  <section class="card" aria-label="文字卡片">
+    <svg class="waves" viewBox="0 0 240 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="category">
+      <svg viewBox="0 0 24 24"><path d="M4 20 16 8M6 17c-3-10 8-14 16-14-3 5-2 7-7 10h3c-2 4-6 6-12 4Z"/></svg>
+      <span id="type"></span>
+    </div>
+    <div class="quote" id="quote"></div>
+    <div class="author" id="by"></div>
+  </section>
+</div></main>
+<dialog><button aria-label="关闭">×</button><div></div></dialog>
+</body>
+</html>

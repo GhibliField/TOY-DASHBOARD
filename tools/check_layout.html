@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<title>看板横竖屏回归</title>
+<style>
+  body {background:#dfe8eb;color:#14242c;font:14px system-ui}
+  iframe {border:none;display:block;transform-origin:top left}
+  #stage {overflow:hidden}
+  pre {white-space:pre-wrap}
+</style>
+<button id="run">检查全部尺寸</button>
+<select id="sizes" aria-label="视口尺寸"></select>
+<pre id="report"></pre>
+<div id="stage"><iframe src="/" width="375" height="812"></iframe></div>
+<script src="/ui/weather.js"></script>
+<script>
+const frame = document.querySelector('iframe')
+const sizes = document.querySelector('select')
+const report = document.querySelector('pre')
+const stage = document.querySelector('#stage')
+for(const [width,height] of [[320,568],[360,800],[375,812],[390,844],[430,932],[768,1024],[820,1180],[1024,1366]]){
+  for(const size of [width+'x'+height,height+'x'+width])sizes.add(new Option(size,size))
+}
+function resize(){
+  const [width,height] = sizes.value.split('x').map(Number)
+  frame.width=width
+  frame.height=height
+  const scale=Math.min(1,(innerWidth-24)/width,640/height)
+  frame.style.transform='scale('+scale+')'
+  stage.style.height=height*scale+'px'
+}
+sizes.onchange=resize
+resize()
+for(const size of ['1024x1024','1366x768','1920x1080'])sizes.add(new Option(size,size))
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function sample(name){
+  const result=await fetch('/sample/'+encodeURIComponent(name),{method:'POST'})
+  if(!result.ok)throw Error('布局测试服务需要重新启动')
+}
+async function run(){
+  const win=frame.contentWindow, doc=frame.contentDocument
+  const q=s=>doc.querySelector(s)
+  const bounds=e=>e.getBoundingClientRect()
+  let passed=0
+  const failures=[]
+  for(const scenario of ['播放','长文本','空库','音量']){
+    const ready=()=>!q('main').hidden && (scenario==='空库'? q('#title').textContent==='等待播放':
+      q('#title').textContent===(scenario==='长文本'?'歌名'.repeat(90):'单屏测试')&&!q('#image').hidden)
+    await sample(scenario)
+    for(let attempt=0;attempt<40&&!ready();attempt++)await pause(80)
+    if(!ready())throw Error('未同步 '+scenario)
+    if(scenario==='音量')q('#volume').click()
+    for(const option of sizes.options){
+      sizes.value=option.value
+      resize()
+      if(scenario==='音量' && q('#levels').hidden)q('#volume').click()
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      const errors=[]
+      const [w,h]=option.value.split('x').map(Number)
+      const check=(item,parent)=>{
+        const b=bounds(item), a=bounds(parent)
+        if(!b.width||!b.height||b.top<a.top-1||b.left<a.left-1||b.bottom>a.bottom+1||b.right>a.right+1)
+          errors.push(item.id||item.className||item.tagName)
+      }
+      const root=doc.documentElement
+      if(root.scrollWidth>w||root.scrollHeight>h)errors.push('滚屏')
+      for(const item of doc.querySelectorAll('section,header,time,#date,#sky,.buddy,#volume,#effects,.photo,.track,.lyrics,.quote,.category,.author')){
+        if(item.classList.contains('author')&&!item.textContent)continue
+        check(item,item.closest('section')===item?root:item.closest('section')||root)
+      }
+      for(const selector of ['#effects','#volume','#sky',...(scenario==='音量'?['#levels button']:[])]){
+        for(const item of doc.querySelectorAll(selector)){
+          check(item,root)
+          const b=bounds(item)
+          if(!item.contains(doc.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))errors.push('遮挡'+selector)
+        }
+      }
+      if(scenario==='播放'){
+        if(!q('.now'))errors.push('高亮')
+        else check(q('.now'),q('.lyrics'))
+      }
+      if(scenario==='长文本'){
+        q('.card').click()
+        if(!q('dialog').open||q('dialog div').textContent.length<500)errors.push('长文')
+        q('dialog button').click()
+      }
+      if(scenario==='空库'&&(!q('#image').hidden||q('#empty').hidden))errors.push('空库')
+      if(scenario!=='空库'&&q('#image').hidden)errors.push('图片')
+      if(errors.length)failures.push(option.value+' '+scenario+' '+errors.join(','))
+      else passed++
+    }
+  }
+  q('#levels button:nth-of-type(3)').click()
+  await pause(350)
+  const audio=q('output').textContent
+  const before=q('#effects').getAttribute('aria-pressed')
+  q('#effects').click()
+  await pause(350)
+  const toggle=q('#effects').getAttribute('aria-pressed')!==before && q('canvas').hidden===(before==='true')
+  if(q('#effects').getAttribute('aria-pressed')==='false'){
+    q('#effects').click()
+    await pause(300)
+  }
+  let scenes=0
+  const host=document.createElement('div')
+  host.style.cssText='position:absolute;top:0;left:0;opacity:0;pointer-events:none'
+  host.innerHTML='<img id="image" alt=""><canvas style="width:240px;height:160px"></canvas>'
+  document.body.append(host)
+  const canvas=host.querySelector('canvas')
+  const mock={effects:true,weather:{day:1}}
+  const layer=new WeatherLayer(canvas,()=>mock)
+  const pixels=()=>canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+  for(const effect of ['sun','moon','cloud','overcast','mist','rain','snow','storm']){
+    mock.weather={effect,day:effect==='moon'?0:1}
+    layer.update()
+    await pause(125)
+    if(!canvas.hidden && pixels().some(n=>n>0))scenes++
+    layer.stop()
+  }
+  layer.resizeObserver.disconnect()
+  layer.motion.onchange=null
+  host.remove()
+  const sync=async (name,seconds,line)=>{
+    await sample(name)
+    for(let n=0;n<30;n++){
+      if(q('#elapsed').textContent===seconds && q('.now')?.textContent===line)return
+      await pause(65)
+    }
+    throw Error('歌曲状态未对齐 '+name)
+  }
+  await sample('播放')
+  await pause(400)
+  await sync('play','0:07','当前同步行')
+  await pause(1350)
+  if(q('#elapsed').textContent!=='0:08')throw Error('进度未推进')
+  await sync('pause','0:08','当前同步行')
+  await pause(1300)
+  if(q('#elapsed').textContent!=='0:08')throw Error('暂停后漂移')
+  await sync('seek','0:15','测试下一行')
+  await sync('back','0:02','测试第一行')
+  await sample('offline')
+  await pause(500)
+  if(!q('canvas').hidden||q('#image').hidden)throw Error('天气过期降级')
+  report.textContent=passed+'/76 · 天气绘制 '+scenes+'/8 · 音量 '+audio+' · 特效切换 '+toggle+' · 进度 / 暂停 / 跳转 / 断网 OK'+'\n'+failures.join('\n')
+  await sample('播放')
+  sizes.value='390x844'
+  resize()
+}
+document.querySelector('button').onclick=()=>run().catch(e=>report.textContent=e.message)
+frame.onload=()=>run().catch(e=>report.textContent=e.message)
+</script>

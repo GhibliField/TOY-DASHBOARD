@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TOY · 本机管理</title><link rel="stylesheet" href="/shared/base.css"><link rel="stylesheet" href="/ui/style.css?v=2">
+<body><header><strong>TOY <em>/</em> 本机管理</strong><a href="/" id="open" target="_blank" rel="noopener">打开看板 ↗</a></header>
+<main><nav><button>显示设置</button><button>轮播图库</button><button>文本卡片</button></nav>
+<section><h2>单屏轮播</h2><form id="config"><div class="row">
+<label>图片间隔（秒）<input type="number" min="1" max="86400" required name="photo"></label>
+<label>卡片间隔（秒）<input type="number" min="1" max="86400" required name="card"></label></div>
+<label><input type="checkbox" name="effects"> 当地天气特效</label><button>保存显示设置</button></form>
+<h2>天气位置</h2><form id="location"><div class="row"><label>城市<input name="city" required maxlength="32" placeholder="输入城市后搜索"></label><button type="button" id="search">搜索城市</button></div>
+<select id="cities" hidden></select><div class="row"><label>纬度<input name="lat" required type="number" step="any" min="-90" max="90"></label><label>经度<input name="lon" required type="number" step="any" min="-180" max="180"></label><button>保存位置</button></div></form>
+<p>相册在浏览器本地叠加光影与雨雪。天气过期时自动停效。看板上的开关与此处同步。</p></section>
+<section hidden><h2>轮播图库 <small id="count"></small></h2><p>支持 JPEG、PNG、WebP，每张 ≤ 12 MB、2400 万像素。添加时仅保存在本机。</p><label class="pick">添加图片<input type="file" id="upload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><div id="images"></div></section>
+<section hidden><h2>文本卡片 <small id="total"></small></h2><p>UTF-8 CSV 无表头，第一列为类型，第二列为正文。导入会替换整个卡片库。</p>
+<div class="row"><a href="/cards.csv">导出 CSV ↓</a><label class="pick">导入 CSV<input type="file" id="import" accept=".csv" hidden></label></div>
+<form id="editor"><label>分类<input name="category" list="tags" maxlength="32" required></label><datalist id="tags"></datalist><label>正文<textarea name="content" maxlength="500" required></textarea></label><button id="save">添加卡片</button> <button type="reset" class="muted">取消</button></form>
+<input id="filter" placeholder="搜索类型或正文"><div id="cards"></div><button id="more" class="muted">加载更多</button></section></main><output hidden></output><script src="/ui/admin.js?v=2"></script></body></html>

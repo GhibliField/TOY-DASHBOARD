@@ -1,0 +1,3 @@
+html{font-family:"Segoe UI","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+button,a,label,input,select{touch-action:manipulation}
+:focus-visible{outline:3px solid #52bba7;outline-offset:3px}

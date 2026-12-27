@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TOY · 单屏布局预览</title>
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="preview.js"></script>
+</head>
+<body>
+<header>
+  <time></time>
+  <span id="date"></span>
+  <div class="weather">
+    <svg viewBox="0 0 24 24"><path d="M13 2a9.5 9.5 0 1 0 9 12A9 9 0 0 1 13 2Z"/><path d="M18 2v5m-2.5-2.5h5"/></svg>
+    杭州　晴　18°
+  </div>
+  <div class="buddy"><i></i>WorkBuddy · 空闲</div>
+  <button id="volume" aria-label="音量预览" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg>
+  </button>
+  <div id="levels" hidden><small>模拟音量 · <output>16%</output></small></div>
+</header>
+<main>
+  <section class="album" aria-label="相册">
+    <div class="photo"><img alt="山间湖畔" src="../../assets/images/landscape0.jpg"><div class="light"></div></div>
+    <div class="rail">
+      <div id="dots"></div>
+      <button id="effects" aria-label="天气特效" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4Z M19 2v6m-3-3h6"/></svg>
+        特效<span></span>
+      </button>
+    </div>
+  </section>
+  <section class="music" aria-label="音乐和歌词">
+    <div class="track">
+      <div class="cover"><div></div></div>
+      <div class="meta">
+        <h1>月光来信</h1>
+        <div class="by">林屿 <span>·</span> 夜航日记</div>
+      </div>
+      <div class="bars" aria-label="播放中"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="progress"><span id="elapsed">01:26</span><div><i></i></div>03:48</div>
+    <div class="lyrics">
+      <p>晚风翻过山的背面</p>
+      <strong>月光停在你的窗前</strong>
+      <p>把远方写成一封信</p>
+    </div>
+  </section>
+  <section class="card" aria-label="文字卡片">
+    <svg class="waves" viewBox="0 0 240 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="category">
+      <svg viewBox="0 0 24 24"><path d="M4 20 16 8M6 17c-3-10 8-14 16-14-3 5-2 7-7 10h3c-2 4-6 6-12 4Z"/></svg>
+      <span>古典名句</span>
+    </div>
+    <div class="quote">行到水穷处，坐看云起时。</div>
+    <div class="author">王维 ·《终南别业》</div>
+  </section>
+</main>
+</body>
+</html>

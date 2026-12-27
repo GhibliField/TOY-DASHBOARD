@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单屏布局 · 横竖屏对照</title>
+<style>
+  body {margin:0;display:flex;align-items:center;justify-content:center;gap:2vw;background:#343943;color:white;font:14px system-ui;min-height:100dvh}
+  figure {margin:0}
+  figcaption {margin-bottom:10px}
+  iframe {border:0;display:block;transform-origin:0 0}
+  @media (max-width:800px){body {flex-direction:column;padding:14px 0}}
+</style>
+<figure><figcaption>手机竖屏 · 390 × 844</figcaption><div><iframe title="手机竖屏" width="390" height="844" src="index.html"></iframe></div></figure>
+<figure><figcaption>平板横屏 · 1024 × 768</figcaption><div><iframe title="平板横屏" width="1024" height="768" src="index.html"></iframe></div></figure>
+<script>
+function fit() {
+  const stacked = innerWidth <= 800
+  const ratio = Math.min(1, (innerHeight-60)/844, innerWidth*(stacked ? .96/1024 : .94/1414))
+  for (const frame of document.querySelectorAll('iframe')) {
+    const scale = stacked ? Math.min(1,innerWidth*.96/frame.width) : ratio
+    frame.style.transform = 'scale('+scale+')'
+    frame.parentElement.style.width = frame.width*scale+'px'
+    frame.parentElement.style.height = frame.height*scale+'px'
+  }
+}
+fit()
+window.addEventListener('resize',fit)
+</script>
+</html>
