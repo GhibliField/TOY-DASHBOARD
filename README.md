@@ -23,11 +23,13 @@ PC桌搭，后端使用python的搭建的玩具应用。启动后，通过同一
 4. 其他设备连接同一可信 Wi-Fi，扫描启动窗口中的二维码，或输入电脑显示的局域网地址。双击 `stop.cmd` 可正常停机。
 
 **只在可信的私人局域网使用。** 看板免登录，同网访客能接管画面、查看展示内容和调节电脑音量。新设备主动打开看板会接管当前会话。后台仅允许服务电脑通过回环地址访问。请避免公网端口转发。
+
 <img src="./assets/images/basicsettings.JPG" width = 50%>
 
-<img src="/assets/images/albumsettings.JPG" width = 50%>
+<img src="./assets/images/albumsettings.JPG" width = 50%>
 
 <img src="./assets/images/cardsettings.JPG" width = 50%>
+
 ## 日常使用
 
 - 在管理页维护原图和文字卡片，分别设置轮播间隔。首次启动会初始化随包内容。CSV 使用 UTF-8 编码，无表头，两列依次为分类和正文。整库替换前请先导出备份。
