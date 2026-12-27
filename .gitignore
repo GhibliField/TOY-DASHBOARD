@@ -5,7 +5,7 @@ __pycache__/
 pytest-cache-files-*/
 *.zip
 *.log
-dist/
+docs/
 
 backups/
 
